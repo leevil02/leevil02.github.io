@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autonomous Mobile Robot Path Planning and Collision Avoidance Simulation, Leevi Lehtinen</title>
+<meta name="description" content="A simulated quadcopter flies from start to goal while avoiding stationary and moving obstacles.">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="project">
+<header class="bar"><a href="../../index.html">Leevi Lehtinen</a><a href="../../index.html">All projects</a></header>
+<main>
+<div class="head"><h1>Autonomous Mobile Robot Path Planning and Collision Avoidance Simulation</h1><div class="abstract"><p>A simulated quadcopter flies from start to goal while avoiding stationary and moving obstacles. The project starts from an ideal 2D world and is made more realistic step by step, ending with a 3D quadrotor that relies on noisy GPS, IMU and LiDAR measurements.</p>
+</div><p class="facts"><span>Python</span><a href="report.pdf">Read the PDF</a><a href="https://github.com/leevil02/QuadSimulation">Code on GitHub</a></p></div>
+
+<div class="report"><article>
+<p><video playsinline preload="metadata" src="flight.mp4" controls=""><a href="flight.mp4">Video</a></video></p>
+<p><em>Red balls are the true obstacles, and the rings show where the robot thinks they are.</em></p>
+<h2 id="how-it-works">How it works</h2>
+<p><strong>path planner → controller → collision avoidance → robot</strong></p>
+<ul>
+<li><strong>Path planning:</strong> RRT* and A*, with a straight line to the goal as a baseline</li>
+<li><strong>Control:</strong> PID, LQR and MPC</li>
+<li><strong>Collision avoidance:</strong> a Control Barrier Function safety filter (CBF-QP), which changes the commanded acceleration only when needed</li>
+<li><strong>State estimation:</strong> an Extended Kalman Filter combining GPS and IMU</li>
+<li><strong>Obstacle detection:</strong> obstacles are found and tracked from LiDAR points</li>
+<li><strong>Drone models:</strong> a double integrator, later replaced with a quadrotor that has to tilt to accelerate</li>
+</ul>
+<h2 id="results">Results</h2>
+<p><strong>The safety filter alone gets stuck behind larger obstacles.</strong> RRT* and A* find a way around, with paths of almost equal length. In 2D, A* plans in about 0.05 s and RRT* in 0.2–0.4 s.</p>
+<figure>
+<img loading="lazy" src="planner_comparison.png" alt="Straight line, RRT* and A* in a U-shaped trap" />
+<figcaption aria-hidden="true">Straight line, RRT* and A* in a U-shaped trap</figcaption>
+</figure>
+<p><strong>Planning alone is not enough with moving obstacles.</strong> Out of 30 flights in each scene (2D, ideal conditions):</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Scene</th>
+<th>Collisions without CBF</th>
+<th>Collisions with CBF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Crossing ball</td>
+<td>15</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Random balls</td>
+<td>12</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Mixed</td>
+<td>20</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>It also works with noisy sensors.</strong> The quadrotor reached the goal without collisions in all 230 test flights in 2D and 3D, using A*, LQR and the CBF. The EKF position error was about 0.1 m.</p>
+<figure>
+<img loading="lazy" src="lidar_perception.png" alt="What the drone knows about the obstacles from LiDAR" />
+<figcaption aria-hidden="true">What the drone knows about the obstacles from LiDAR</figcaption>
+</figure>
+<figure>
+<img loading="lazy" src="flights_3d.png" alt="3D flights through a window and between moving balls" />
+<figcaption aria-hidden="true">3D flights through a window and between moving balls</figcaption>
+</figure>
+<p><strong>Safety is not guaranteed.</strong> When several balls close in from different sides, there may be no safe acceleration left. This caused 1 collision in 200 extra flights with exact information. Wind and delays are not simulated yet.</p>
+<p>The full report is in <a href="report.pdf">report.pdf</a>.</p></article></div>
+
+</main>
+<script>
+if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+  document.querySelectorAll("video[autoplay]").forEach(v => { v.autoplay = false; v.pause(); v.controls = true; });
+</script>
+</body>
+</html>

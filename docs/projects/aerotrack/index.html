@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AeroTrack: Drone-Tracking Pan-Tilt Camera, Leevi Lehtinen</title>
+<meta name="description" content="A 3D-printed camera turret that recognizes a quadcopter and turns to follow it.">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="project">
+<header class="bar"><a href="../../index.html">Leevi Lehtinen</a><a href="../../index.html">All projects</a></header>
+<main>
+<div class="head"><h1>AeroTrack: Drone-Tracking Pan-Tilt Camera</h1><div class="abstract"><p>AeroTrack is a 3D-printed camera turret that recognizes a quadcopter and turns to follow it. A custom-trained YOLO26n model finds the drone in live webcam video, and a feedback controller sends servo angles to an Arduino Uno. I was already building a drone, and this project combined two of my interests: control engineering and computer vision.</p>
+</div><p class="facts"><span>Python, YOLO, Arduino</span><a href="https://github.com/leevil02/AeroTrack">Code on GitHub</a></p></div>
+
+<div class="report"><nav class="toc" aria-label="Contents"><ul>
+<li><a href="#how-it-works" id="toc-how-it-works">How it works</a></li>
+<li><a href="#hardware" id="toc-hardware">Hardware</a></li>
+<li><a href="#training" id="toc-training">Training</a></li>
+<li><a href="#results" id="toc-results">Results</a></li>
+<li><a href="#next-steps" id="toc-next-steps">Next steps</a></li>
+<li><a href="#credits" id="toc-credits">Credits</a></li>
+</ul></nav><article>
+<p><video playsinline preload="metadata" src="tracking.mp4" controls=""><a href="tracking.mp4">Video</a></video></p>
+<h2 id="how-it-works">How it works</h2>
+<ol type="1">
+<li><strong>Detect:</strong> YOLO26n finds drones in each frame. Detections below 0.6 confidence are ignored.</li>
+<li><strong>Track:</strong> BoT-SORT gives each drone an ID, and the turret locks onto one of them.</li>
+<li><strong>Control:</strong> the distance from the image center to the drone is turned into a change of servo angle. A 25-pixel deadzone reduces jitter.</li>
+<li><strong>Move:</strong> the angles are sent to the Arduino over USB serial, and the turret turns.</li>
+</ol>
+<p>Detection and tracking take about 30 ms per frame on an RTX 4060 Ti, or roughly 30 FPS.</p>
+<blockquote>
+<p><strong>Status:</strong> pan tracking works. The tilt angle is calculated and sent, but the Arduino program does not drive the tilt servo (the 3d-printed servo horn gear wore off instantly).</p>
+</blockquote>
+<h2 id="hardware">Hardware</h2>
+<figure>
+<img loading="lazy" src="turret.jpg" alt="The 3D-printed turret and webcam" />
+<figcaption aria-hidden="true">The 3D-printed turret and webcam</figcaption>
+</figure>
+<ul>
+<li>3D-printed turret, modified from the <a href="https://www.printables.com/model/1770441-mg996r-pan-tilt-camera-turret">MG996R Pan Tilt Camera Turret</a></li>
+<li>Arduino Uno and USB webcam</li>
+<li>Pan servo: Hitec HS-805BB+ (pin 9)</li>
+<li>Tilt servo: Hitec HS-645MG (pin 10)</li>
+<li>Separate adjustable power supply, sharing a common ground with the Arduino</li>
+</ul>
+<h2 id="training">Training</h2>
+<p>The pretrained YOLO26n model was fine-tuned for a single class, <code>drone</code>, in three stages:</p>
+<ol type="1">
+<li>50 epochs on a small public drone dataset</li>
+<li>50 epochs on a larger dataset of 9,376 images</li>
+<li>20 epochs with 262 drone-free images of my room added, to reduce false positives</li>
+</ol>
+<h2 id="results">Results</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Final model</th>
+<th>Images</th>
+<th>Precision</th>
+<th>Recall</th>
+<th>mAP50</th>
+<th>mAP50-95</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Test set</td>
+<td>455</td>
+<td>0.953</td>
+<td>0.950</td>
+<td>0.963</td>
+<td>0.737</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Fewer false positives:</strong> on 60 held-out images of my room, false detections at 0.6 confidence fell from 39 images to 0 after the third stage.</li>
+<li><strong>Near-duplicates:</strong> 253 of the 455 test images are nearly identical to training or validation images, so the test score is somewhat optimistic. Without them, the second-stage model still reached 0.950 precision and 0.951 recall.</li>
+<li><strong>My own drone (second-stage model):</strong> tracked in 310 of 311 frames in flight with a fixed camera, and in 376 of 467 frames when held in hand with a moving camera.</li>
+</ul>
+<h2 id="next-steps">Next steps</h2>
+<ul>
+<li>Replace the 3d-printed tilt-servo horn with more durable one</li>
+<li>Measure the tracking error at different flight speeds and tune the gains</li>
+<li>Add more drone-free images and close-ups of my own drone to the training data</li>
+</ul>
+<h2 id="credits">Credits</h2>
+<ul>
+<li><a href="https://github.com/ultralytics/ultralytics">Ultralytics YOLO</a></li>
+<li><a href="https://universe.roboflow.com/marwas-workspace-i35pn/drone-nk5ut">drone dataset</a>, Roboflow Universe, CC BY 4.0</li>
+<li><a href="https://app.roboflow.com/leevi-lehtinen/uavs-vqpqt-2kjhd/1">UAVs dataset</a>, Roboflow, CC BY 4.0</li>
+</ul></article></div>
+
+</main>
+<script>
+if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+  document.querySelectorAll("video[autoplay]").forEach(v => { v.autoplay = false; v.pause(); v.controls = true; });
+</script>
+</body>
+</html>

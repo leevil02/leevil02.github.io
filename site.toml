@@ -1,0 +1,7 @@
+name = "Leevi Lehtinen"
+intro = "I build drones and robots, and the control and computer vision software that runs them."
+layout = "chart"   # board, chart, index or quad. Compare them with: python build.py --preview
+
+[[links]]
+label = "GitHub"
+url = "https://github.com/leevil02"

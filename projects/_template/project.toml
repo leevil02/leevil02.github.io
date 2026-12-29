@@ -1,0 +1,7 @@
+# Everything here is optional.
+# summary = "One sentence for the landing page. Default: first sentence of the abstract."
+# cover = "media/robot.mp4"   # photo, GIF or video. Default: first one in the report.
+# order = 1                   # position on the landing page
+# [[links]]
+# label = "Source code"
+# url = "https://github.com/your-username/project"

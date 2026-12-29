@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart-Quadcopter, Leevi Lehtinen</title>
+<meta name="description" content="A 3-inch micro quadcopter built for experimental autonomous flight.">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="project">
+<header class="bar"><a href="../../index.html">Leevi Lehtinen</a><a href="../../index.html">All projects</a></header>
+<main>
+<div class="head"><h1>Smart-Quadcopter</h1><div class="abstract"><p>A 3-inch micro quadcopter built for experimental autonomous flight. It runs ArduPilot (ArduCopter) on an STM32F405 flight controller, with GPS and compass for navigation and an 868 MHz ExpressLRS radio link.</p>
+</div><p class="facts"><span>ArduPilot, STM32</span><a href="Drone.pdf">Read the PDF</a><a href="https://github.com/leevil02/Autonomous-drone">View on GitHub</a></p></div>
+
+<div class="report"><nav class="toc" aria-label="Contents"><ul>
+<li><a href="#status" id="toc-status">Status</a></li>
+<li><a href="#hardware" id="toc-hardware">Hardware</a></li>
+<li><a href="#wiring" id="toc-wiring">Wiring</a></li>
+<li><a href="#software-setup" id="toc-software-setup">Software setup</a></li>
+<li><a href="#next-steps" id="toc-next-steps">Next steps</a></li>
+<li><a href="#documentation" id="toc-documentation">Documentation</a></li>
+</ul></nav><article>
+<figure>
+<img loading="lazy" src="drone.jpg" alt="The assembled quadcopter" />
+<figcaption aria-hidden="true">The assembled quadcopter</figcaption>
+</figure>
+<h2 id="status">Status</h2>
+<p>The quadcopter is assembled, its wiring and sensor links are tested, and the initial ArduPilot configuration is done. It currently <strong>drifts on takeoff</strong>, and I am looking for the cause. Autonomous flight has not been tested yet.</p>
+<h2 id="hardware">Hardware</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Component</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frame</td>
+<td>Darwin Baby Ape 3" (carbon fiber)</td>
+</tr>
+<tr>
+<td>Flight controller</td>
+<td>SpeedyBee F405 V4 (STM32F405, onboard barometer)</td>
+</tr>
+<tr>
+<td>ESC</td>
+<td>SpeedyBee BLS 55A 4-in-1</td>
+</tr>
+<tr>
+<td>Motors</td>
+<td>4 × Darwin 1104 4300KV</td>
+</tr>
+<tr>
+<td>Propellers</td>
+<td>Gemfan 3016 tri-blade</td>
+</tr>
+<tr>
+<td>GPS / compass</td>
+<td>Walksnail WS-M181</td>
+</tr>
+<tr>
+<td>Receiver</td>
+<td>ELRS Nano RX, 868 MHz</td>
+</tr>
+<tr>
+<td>Transmitter module</td>
+<td>Micro TX V2, 868 MHz</td>
+</tr>
+<tr>
+<td>Controller</td>
+<td>RadioMaster Pocket (CC2500)</td>
+</tr>
+<tr>
+<td>Battery</td>
+<td>VP Flight 3S 1300 mAh LiPo, 30C</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="wiring">Wiring</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Flight controller connection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ELRS receiver</td>
+<td>UART2 (T2/R2), CRSF protocol</td>
+</tr>
+<tr>
+<td>GPS</td>
+<td>UART6 (T6/R6)</td>
+</tr>
+<tr>
+<td>Compass</td>
+<td>I2C (SDA/SCL)</td>
+</tr>
+</tbody>
+</table></div>
+<figure>
+<img loading="lazy" src="wiring.png" alt="Wiring diagram" />
+<figcaption aria-hidden="true">Wiring diagram</figcaption>
+</figure>
+<h2 id="software-setup">Software setup</h2>
+<ul>
+<li><strong>Firmware:</strong> ArduCopter, <code>SpeedyBeeF405v4</code> target, flashed and configured with Mission Planner</li>
+<li><strong>Receiver UART:</strong> <code>SERIAL2_PROTOCOL = 23</code> (RC input)</li>
+<li><strong>GPS UART:</strong> <code>SERIAL6_PROTOCOL = 5</code> (GPS)</li>
+<li><strong>Motor output:</strong> DShot</li>
+<li><strong>Calibration:</strong> accelerometer, compass and radio</li>
+</ul>
+<h2 id="next-steps">Next steps</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" />Find and fix the takeoff drift</label></li>
+<li><label><input type="checkbox" />Tune the PIDs for the low inertia of a 3-inch frame</label></li>
+<li><label><input type="checkbox" />Test PosHold and Return-to-Launch</label></li>
+<li><label><input type="checkbox" />Fly a multi-waypoint autonomous mission</label></li>
+</ul>
+<h2 id="documentation">Documentation</h2>
+<p>The full build report is in <a href="Drone.pdf"><code>Drone.pdf</code></a>.</p></article></div>
+
+</main>
+<script>
+if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+  document.querySelectorAll("video[autoplay]").forEach(v => { v.autoplay = false; v.pause(); v.controls = true; });
+</script>
+</body>
+</html>

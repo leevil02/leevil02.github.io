@@ -1,0 +1,35 @@
+/* Flight plan: aeronautical chart blue and the magenta that charts use for routes. */
+:root { --mask: #1c3f7c; --gold: #b5176c; --ink: #14254a; --soft: #4d5c7a; --tray: #dfe9f2; --page: #edf4f9;
+  --display: Candara, Optima, "Gill Sans", "Trebuchet MS", sans-serif; --text: Candara, Optima, "Gill Sans", "Trebuchet MS", sans-serif; }
+.chart header { text-align: center; padding: clamp(3rem, 8vw, 6.5rem) var(--edge) 2rem; }
+.chart h1 { font-size: clamp(2.75rem, 7vw, 5.5rem); line-height: 1; margin: 0 0 1.25rem; }
+.chart header p { font-size: 1.35rem; max-width: 34rem; margin: 0 auto; }
+.chart header .links { justify-content: center; margin: 1rem auto 0; }
+.chart main { max-width: 84rem; margin: 0 auto; padding-bottom: 5rem; }
+.chart article { position: relative; display: grid; grid-template-columns: 46% 1fr 31%; align-items: center; padding: 2.25rem var(--edge) 2.25rem 0; }
+.chart article.left { grid-template-columns: 31% 1fr 46%; padding: 2.25rem 0 2.25rem var(--edge); }
+.chart .cover { display: block; aspect-ratio: 4 / 3; grid-column: 1; grid-row: 1; border-radius: 0 10rem 10rem 0; }
+.chart .left .cover { grid-column: 3; border-radius: 10rem 0 0 10rem; }
+.chart .text { grid-column: 3; grid-row: 1; }
+.chart .left .text { grid-column: 1; text-align: right; }
+.chart article svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.chart article path { fill: none; stroke: var(--gold); stroke-width: 4; vector-effect: non-scaling-stroke; }
+.chart article i { position: absolute; left: 60%; top: 50%; width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: var(--page); border: 5px solid var(--gold); }
+.chart article.left i { left: 40%; }
+.chart h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); margin: 0 0 .5rem; }
+.chart h2 a { text-decoration: none; }
+.chart h2 a:hover { text-decoration: underline; text-decoration-color: var(--gold); }
+.chart .text p { margin: 0 0 .5rem; font-size: 1.2rem; line-height: 1.45; }
+.chart .text .tools { color: var(--soft); font-size: 1.05rem; }
+@media (max-width: 48rem) {
+  .chart header { text-align: left; }
+  .chart header p { margin-left: 0; }
+  .chart header .links { justify-content: flex-start; margin-left: 0; }
+  .chart main { margin-left: var(--edge); border-left: 4px solid var(--gold); padding: 0; margin-bottom: 4rem; }
+  .chart article, .chart article.left { display: block; padding: 1.5rem var(--edge) 1.5rem 1.75rem; }
+  .chart article svg { display: none; }
+  .chart article i, .chart article.left i { left: -2px; top: 2.6rem; }
+  .chart .text, .chart .left .text { text-align: left; }
+  .chart .cover, .chart .left .cover { border-radius: 0; margin-top: 1rem; }
+  .chart article { display: flex !important; flex-direction: column-reverse; align-items: stretch; }
+}

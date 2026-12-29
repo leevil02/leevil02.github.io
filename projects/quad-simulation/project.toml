@@ -1,0 +1,8 @@
+name = "QuadSimulation"
+summary = "A simulated quadcopter flies from start to goal while avoiding stationary and moving obstacles."
+tools = "Python"
+order = 1
+
+[[links]]
+label = "Code on GitHub"
+url = "https://github.com/leevil02/QuadSimulation"

@@ -1,0 +1,9 @@
+name = "AeroTrack"
+summary = "A 3D-printed camera turret that recognizes a quadcopter and turns to follow it."
+tools = "Python, YOLO, Arduino"
+focus = "50% 70%"   # which part of the cover to keep when it is cropped
+order = 2
+
+[[links]]
+label = "Code on GitHub"
+url = "https://github.com/leevil02/AeroTrack"

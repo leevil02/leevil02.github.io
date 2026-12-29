@@ -1,0 +1,28 @@
+/* Quad: four projects as rotors, the name as the hub. Footage carries the page. */
+:root { --mask: #202a33; --gold: #ffc61a; --ink: #202a33; --soft: #55616c; --tray: #e6e9ec;
+  --display: "Franklin Gothic Medium", "Franklin Gothic", "ITC Franklin Gothic", "Arial Narrow", Arial, sans-serif; --text: "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+.quad main { position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: max(50vh - 5px, 20rem); gap: 10px; }
+.quad .cell { position: relative; display: block; text-decoration: none; overflow: hidden; }
+.quad .cover { position: absolute; inset: 0; }
+.quad .label { position: absolute; bottom: 0; left: 0; background: #fff; padding: .7rem 1.1rem .8rem; max-width: 21rem; }
+.quad .cell:nth-of-type(2n) .label { left: auto; right: 0; }
+.quad .cell:nth-of-type(-n+2) .label { bottom: auto; top: 0; }
+.quad h2 { font-size: 1.6rem; font-weight: 400; margin: 0 0 .2rem; }
+.quad .label p { margin: 0; font-size: 1rem; line-height: 1.4; }
+.quad .cell:hover .label, .quad .cell:focus-visible .label { background: var(--gold); }
+.quad .cell:focus-visible { outline-offset: -6px; }
+.quad header { position: absolute; z-index: 1; top: calc(max(50vh - 5px, 20rem) + 5px); left: 50%; translate: -50% -50%; width: 21rem; aspect-ratio: 1; border-radius: 50%; background: var(--gold); display: grid; place-items: center; text-align: center; border: 10px solid #fff; }
+.quad header > div { padding: 0 2rem; }
+.quad h1 { font-size: 2.9rem; font-weight: 400; line-height: .98; margin: 0 0 .6rem; }
+.quad header p { margin: 0; font-size: 1rem; line-height: 1.4; }
+.quad header .links { justify-content: center; margin-top: .5rem; }
+@media (max-width: 60rem) {
+  .quad main { display: block; }
+  .quad header { position: static; translate: none; width: auto; aspect-ratio: auto; border: 0; border-radius: 0; padding: 2.5rem var(--edge); display: block; text-align: left; }
+  .quad header > div { padding: 0; }
+  .quad header .links { justify-content: flex-start; }
+  .quad header p { font-size: 1.15rem; }
+  .quad .cell { margin-top: 10px; }
+  .quad .cover { position: static; aspect-ratio: 4 / 3; }
+  .quad .label, .quad .cell:nth-of-type(n) .label { position: static; max-width: none; padding: .8rem var(--edge) 1.4rem; }
+}

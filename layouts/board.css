@@ -1,0 +1,28 @@
+/* Circuit board: green soldermask, white silkscreen, gold pads. */
+.board header { background: var(--mask); color: #fff; padding: clamp(2.5rem, 7vw, 6rem) var(--edge); display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+.board .who { flex: 1 1 24rem; max-width: 34rem; }
+.board h1 { font-size: clamp(2.75rem, 6vw, 5rem); line-height: 1; margin: 0 0 1.25rem; }
+.board header p { font-size: 1.25rem; margin: 0; }
+.board header .links { margin-top: 1.25rem; }
+.board nav { display: flex; min-width: 0; }
+.board .traces { flex: none; }
+.board .traces path { fill: none; stroke: #2f8460; stroke-width: 4; stroke-linejoin: round; }
+.board .traces circle { fill: var(--mask); stroke: var(--gold); stroke-width: 5; }
+.board nav ul { list-style: none; margin: 0; padding: 0 0 0 .75rem; }
+.board nav li { height: 56px; display: flex; align-items: center; }
+.board nav a { font: 600 1.25rem/1.15 var(--display); text-decoration: none; }
+.board nav a:hover { text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 3px; }
+.board main { padding: clamp(2.5rem, 6vw, 5rem) var(--edge); display: grid; gap: clamp(2.5rem, 5vw, 4rem) clamp(1.5rem, 4vw, 3.5rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
+.board main a { text-decoration: none; }
+.board .cover { aspect-ratio: 16 / 10; }
+.board h2 { font-size: 1.75rem; margin: 1.1rem 0 .4rem; }
+.board main a:hover h2 { text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 4px; }
+.board main p { margin: 0; max-width: 60ch; }
+@media (max-width: 60rem) {
+  .board header { flex-direction: column; align-items: flex-start; }
+  .board .who { flex-basis: auto; }
+  .board .traces { display: none; }
+  .board nav ul { padding: 0; }
+  .board nav li { height: auto; min-height: 44px; }
+  .board nav li::before { content: ""; flex: none; width: 16px; height: 16px; border: 4px solid var(--gold); border-radius: 50%; margin-right: .75rem; }
+}

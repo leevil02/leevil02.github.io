@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MinSeg Balancing Robot, Leevi Lehtinen</title>
+<meta name="description" content="Modelling and control of a two-wheeled self-balancing robot.">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="project">
+<header class="bar"><a href="../../index.html">Leevi Lehtinen</a><a href="../../index.html">All projects</a></header>
+<main>
+<div class="head"><h1>MinSeg Balancing Robot</h1><div class="abstract"><p>Modelling and control of a two-wheeled self-balancing robot (MinSeg, Arduino Mega 2560) in MATLAB/Simulink. The best balancing performance was achieved with an <strong>LQR controller combined with a Kalman filter</strong>.</p>
+</div><p class="facts"><span>MATLAB, Simulink, Arduino</span><a href="https://github.com/leevil02/BalancingRobot">View on GitHub</a></p></div>
+
+<div class="report"><nav class="toc" aria-label="Contents"><ul>
+<li><a href="#overview" id="toc-overview">Overview</a></li>
+<li><a href="#model" id="toc-model">Model</a></li>
+<li><a href="#best-result-lqr--kalman-filter" id="toc-best-result-lqr--kalman-filter">Best result: LQR + Kalman filter</a></li>
+<li><a href="#acknowledgements" id="toc-acknowledgements">Acknowledgements</a></li>
+</ul></nav><article>
+<p><video playsinline preload="metadata" src="balancing.mp4" controls=""><a href="balancing.mp4">Video</a></video></p>
+<p>Project for the course <em>ELEC-E8101 Digital and Optimal Control</em> at Aalto University, 2025/2026. Thus, no code or results is shared.</p>
+<h2 id="overview">Overview</h2>
+<p>The robot is an inverted pendulum on wheels: it is unstable and falls over unless the motors continuously correct its tilt. The project covers the full control design process:</p>
+<ol type="1">
+<li>Derive the equations of motion of the body, wheels and DC motors</li>
+<li>Linearize them around the upright equilibrium</li>
+<li>Design controllers from the transfer function (PID) and state-space (state feedback) models</li>
+<li>Calibrate the sensors, then deploy and test on the real robot</li>
+</ol>
+<h2 id="model">Model</h2>
+<p>The equations of motion, linearized around <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mrow><msub><mi>θ</mi><mi>b</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\theta_b = 0</annotation></semantics></math>, are:</p>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>I</mi><mi>b</mi></msub><mo>+</mo><msub><mi>m</mi><mi>b</mi></msub><msubsup><mi>l</mi><mi>b</mi><mn>2</mn></msubsup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><msub><mover><mi>θ</mi><mo accent="true">̈</mo></mover><mi>b</mi></msub><mo>=</mo><msub><mi>m</mi><mi>b</mi></msub><msub><mi>l</mi><mi>b</mi></msub><mi>g</mi><mspace width="0.167em"></mspace><msub><mi>θ</mi><mi>b</mi></msub><mo>−</mo><msub><mi>m</mi><mi>b</mi></msub><msub><mi>l</mi><mi>b</mi></msub><mspace width="0.167em"></mspace><msub><mover><mi>x</mi><mo accent="true">̈</mo></mover><mi>w</mi></msub><mo>+</mo><mfrac><mrow><mn>2</mn><msub><mi>K</mi><mi>t</mi></msub></mrow><msub><mi>R</mi><mi>m</mi></msub></mfrac><msub><mi>v</mi><mi>m</mi></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mn>2</mn><msub><mi>K</mi><mi>e</mi></msub><msub><mi>K</mi><mi>t</mi></msub></mrow><msub><mi>R</mi><mi>m</mi></msub></mfrac><mo>+</mo><msub><mi>b</mi><mi>f</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mover><mi>x</mi><mo accent="true">̇</mo></mover><mi>w</mi></msub><msub><mi>l</mi><mi>w</mi></msub></mfrac><mo>−</mo><msub><mover><mi>θ</mi><mo accent="true">̇</mo></mover><mi>b</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(I_b + m_b l_b^2)\,\ddot{\theta}_b = m_b l_b g\,\theta_b - m_b l_b\,\ddot{x}_w + \frac{2K_t}{R_m} v_m + \left(\frac{2K_e K_t}{R_m} + b_f\right)\left(\frac{\dot{x}_w}{l_w} - \dot{\theta}_b\right)</annotation></semantics></math></p>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>I</mi><mi>w</mi></msub><msub><mi>l</mi><mi>w</mi></msub></mfrac><mo>+</mo><msub><mi>l</mi><mi>w</mi></msub><msub><mi>m</mi><mi>b</mi></msub><mo>+</mo><msub><mi>l</mi><mi>w</mi></msub><msub><mi>m</mi><mi>w</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mover><mi>x</mi><mo accent="true">̈</mo></mover><mi>w</mi></msub><mo>=</mo><mi>−</mi><msub><mi>m</mi><mi>b</mi></msub><msub><mi>l</mi><mi>b</mi></msub><msub><mi>l</mi><mi>w</mi></msub><mspace width="0.167em"></mspace><msub><mover><mi>θ</mi><mo accent="true">̈</mo></mover><mi>b</mi></msub><mo>−</mo><mfrac><mrow><mn>2</mn><msub><mi>K</mi><mi>t</mi></msub></mrow><msub><mi>R</mi><mi>m</mi></msub></mfrac><msub><mi>v</mi><mi>m</mi></msub><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mn>2</mn><msub><mi>K</mi><mi>e</mi></msub><msub><mi>K</mi><mi>t</mi></msub></mrow><msub><mi>R</mi><mi>m</mi></msub></mfrac><mo>+</mo><msub><mi>b</mi><mi>f</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mover><mi>x</mi><mo accent="true">̇</mo></mover><mi>w</mi></msub><msub><mi>l</mi><mi>w</mi></msub></mfrac><mo>−</mo><msub><mover><mi>θ</mi><mo accent="true">̇</mo></mover><mi>b</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\left(\frac{I_w}{l_w} + l_w m_b + l_w m_w\right)\ddot{x}_w = -m_b l_b l_w\,\ddot{\theta}_b - \frac{2K_t}{R_m} v_m - \left(\frac{2K_e K_t}{R_m} + b_f\right)\left(\frac{\dot{x}_w}{l_w} - \dot{\theta}_b\right)</annotation></semantics></math></p>
+<p>Here <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msub><mi>x</mi><mi>w</mi></msub><annotation encoding="application/x-tex">x_w</annotation></semantics></math> is the wheel position, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msub><mi>θ</mi><mi>b</mi></msub><annotation encoding="application/x-tex">\theta_b</annotation></semantics></math> the body tilt angle and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msub><mi>v</mi><mi>m</mi></msub><annotation encoding="application/x-tex">v_m</annotation></semantics></math> the motor voltage (the control input). The model assumes flat ground, no wheel slip, and negligible air friction and motor inductance.</p>
+<details>
+<summary>Physical parameters</summary>
+
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Description</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math></td>
+<td>Gravitational acceleration</td>
+<td>9.8 m/s²</td>
+</tr>
+<tr>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msub><mi>m</mi><mi>b</mi></msub><annotation encoding="application/x-tex">m_b</annotation></semantics></math></td>
+<td>Body mass (with batteries)</td>
+<td>0.463 kg</td>
+</tr>
+<tr>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msub><mi>l</mi><mi>b</mi></msub><annotation encoding="application/x-tex">l_b</annotation></semantics></math></td>
+<td>Wheel center to body center of mass</td>
+<td>0.113 m</td>
+</tr>
+<tr>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msub><mi>I</mi><mi>b</mi></msub><annotation encoding="application/x-tex">I_b</annotation></semantics></math></td>
+<td>Body moment of inertia (with batteries)</td>
+<td>0.00767 kg·m²</td>
+</tr>
+<tr>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msub><mi>m</mi><mi>w</mi></msub><annotation encoding="application/x-tex">m_w</annotation></semantics></math></td>
+<td>Wheel mass</td>
+<td>0.026 kg</td>
+</tr>
+<tr>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msub><mi>l</mi><mi>w</mi></msub><annotation encoding="application/x-tex">l_w</annotation></semantics></math></td>
+<td>Wheel radius</td>
+<td>0.021 m</td>
+</tr>
+<tr>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msub><mi>I</mi><mi>w</mi></msub><annotation encoding="application/x-tex">I_w</annotation></semantics></math></td>
+<td>Wheel moment of inertia</td>
+<td>5.73 × 10⁻⁶ kg·m²</td>
+</tr>
+<tr>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msub><mi>R</mi><mi>m</mi></msub><annotation encoding="application/x-tex">R_m</annotation></semantics></math></td>
+<td>Motor resistance</td>
+<td>4.4 Ω</td>
+</tr>
+<tr>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msub><mi>K</mi><mi>e</mi></msub><annotation encoding="application/x-tex">K_e</annotation></semantics></math></td>
+<td>Back-EMF constant</td>
+<td>0.444 V·s/rad</td>
+</tr>
+<tr>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msub><mi>K</mi><mi>t</mi></msub><annotation encoding="application/x-tex">K_t</annotation></semantics></math></td>
+<td>Motor torque constant</td>
+<td>0.47 N·m/A</td>
+</tr>
+<tr>
+<td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><msub><mi>b</mi><mi>f</mi></msub><annotation encoding="application/x-tex">b_f</annotation></semantics></math></td>
+<td>Friction coefficient</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+
+<h2 id="best-result-lqr--kalman-filter">Best result: LQR + Kalman filter</h2>
+<ul>
+<li><strong>LQR</strong> computes the state-feedback gain that minimizes a quadratic cost, trading off state deviations against motor voltage.</li>
+<li><strong>Kalman filter</strong> estimates the robot's state from noisy sensor measurements using the linearized model.</li>
+</ul>
+<p>The LQR acts on the estimated state:</p>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>v</mi><mi>m</mi></msub><mo>=</mo><mi>−</mi><mi>K</mi><mover><mi>x</mi><mo accent="true">̂</mo></mover><mo>,</mo><mspace width="2.0em"></mspace><mi>x</mi><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msub><mi>x</mi><mi>w</mi></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mover><mi>x</mi><mo accent="true">̇</mo></mover><mi>w</mi></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mi>θ</mi><mi>b</mi></msub></mtd><mtd columnalign="center" style="text-align: center"><msub><mover><mi>θ</mi><mo accent="true">̇</mo></mover><mi>b</mi></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">]</mo></mrow><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">v_m = -K\hat{x}, \qquad x = \begin{bmatrix} x_w &amp; \dot{x}_w &amp; \theta_b &amp; \dot{\theta}_b \end{bmatrix}^T</annotation></semantics></math></p>
+<h2 id="acknowledgements">Acknowledgements</h2>
+<p>The robot model, parameters and lab instructions come from the ELEC-E8101 <em>Digital and Optimal Lab Book</em> (version 2024.0).</p></article></div>
+
+</main>
+<script>
+if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+  document.querySelectorAll("video[autoplay]").forEach(v => { v.autoplay = false; v.pause(); v.controls = true; });
+</script>
+</body>
+</html>
