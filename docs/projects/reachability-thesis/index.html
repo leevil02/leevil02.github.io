@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set Propagation Techniques for Reachability Analysis, Leevi Lehtinen</title>
+<meta name="description" content="My bachelor&#x27;s thesis: comparing methods that prove a system stays safe in every possible scenario.">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body class="project">
+<header class="bar"><a href="../../index.html">Leevi Lehtinen</a><a href="../../index.html">All projects</a></header>
+<main>
+<div class="head"><h1>Set Propagation Techniques for Reachability Analysis</h1><div class="abstract"><p>A bachelor's thesis comparing methods that compute every state a dynamical system can reach, which is used to verify that safety-critical systems stay safe in all possible scenarios.</p>
+</div><p class="facts"><span>MATLAB, CORA</span><a href="BSc-Thesis.pdf">Read the PDF</a><a href="https://github.com/leevil02/Set-Propagation-Techniques-for-Reachability-Analysis">View on GitHub</a></p></div>
+
+<div class="report"><nav class="toc" aria-label="Contents"><ul>
+<li><a href="#why-not-just-simulate" id="toc-why-not-just-simulate">Why not just simulate?</a></li>
+<li><a href="#how-set-propagation-works" id="toc-how-set-propagation-works">How set propagation works</a></li>
+<li><a href="#methods-compared" id="toc-methods-compared">Methods compared</a></li>
+<li><a href="#results" id="toc-results">Results</a></li>
+<li><a href="#main-sources" id="toc-main-sources">Main sources</a></li>
+</ul></nav><article>
+<p>Bachelor's thesis in Electrical Engineering, Aalto University, 2025.</p>
+<figure>
+<img loading="lazy" src="reachable-set.gif" alt="Reachable set of an RLC circuit growing step by step, with 40 simulated paths inside it" />
+<figcaption aria-hidden="true">Reachable set of an RLC circuit growing step by step, with 40 simulated paths inside it</figcaption>
+</figure>
+<p>The animation shows an RLC circuit from the thesis. The square holds every possible starting state, the blue shapes are the computed reachable set, and the dark lines are simulations. The set never touches the unsafe region, so no starting state or allowed input can push the capacitor over the example limit of 5.5 V.</p>
+<h2 id="why-not-just-simulate">Why not just simulate?</h2>
+<p>A simulation checks one scenario at a time, so an unsafe one can be missed. Reachability analysis covers all of them at once. The exact reachable set can almost never be computed, so it is replaced with a slightly larger set that is guaranteed to contain it. If that larger set is safe, so is the system.</p>
+<p>This is useful for autonomous vehicles, aircraft guidance, robots and medical devices.</p>
+<h2 id="how-set-propagation-works">How set propagation works</h2>
+<p>Instead of following single points, the algorithm moves a whole set of states forward one short time step at a time. For a linear system, each new set comes from the previous one:</p>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="script">ℋ</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msup><mi>e</mi><mrow><mi>A</mi><mi>τ</mi></mrow></msup><mspace width="0.167em"></mspace><msub><mi mathvariant="script">ℋ</mi><mi>i</mi></msub><mo>⊕</mo><mi>U</mi></mrow><annotation encoding="application/x-tex">\mathcal{H}_{i+1} = e^{A\tau}\,\mathcal{H}_i \oplus U</annotation></semantics></math></p>
+<p>Over one time step <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>, the matrix exponential moves the set according to the system dynamics. The Minkowski sum <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>⊕</mi><annotation encoding="application/x-tex">\oplus</annotation></semantics></math> then enlarges it by <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math>, which covers every possible input. The union of all the sets is the reachable set.</p>
+<h3 id="choosing-a-shape">Choosing a shape</h3>
+<p>The sets are stored as geometric shapes, and the choice affects both speed and accuracy. Zonotopes are popular for linear systems because the two operations above are cheap with them. Nonlinear systems bend the sets, so non-convex shapes such as polynomial zonotopes fit better.</p>
+<figure>
+<img loading="lazy" src="set-representations.png" alt="Six of the set representations covered in the thesis" />
+<figcaption aria-hidden="true">Six of the set representations covered in the thesis</figcaption>
+</figure>
+<h3 id="the-wrapping-effect">The wrapping effect</h3>
+<p>If every step adds a small error, the next step enlarges that error too, and the set can grow far beyond the real one. Below, a rotating and shrinking square is put in a new upright box at every step. The boxes soon grow, although the real set keeps getting smaller.</p>
+<figure>
+<img loading="lazy" src="wrapping-effect.png" alt="The wrapping effect: small errors add up when each step starts from the previous approximation" />
+<figcaption aria-hidden="true">The wrapping effect: small errors add up when each step starts from the previous approximation</figcaption>
+</figure>
+<h2 id="methods-compared">Methods compared</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Systems</th>
+<th>Idea</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Standard</td>
+<td>Linear</td>
+<td>Repeats the step above using zonotopes</td>
+</tr>
+<tr>
+<td>Wrapping-free</td>
+<td>Linear</td>
+<td>Reorders the computation so that errors don't build up</td>
+</tr>
+<tr>
+<td>Block decomposition</td>
+<td>Linear</td>
+<td>Splits a large system into small subsystems</td>
+</tr>
+<tr>
+<td>Krylov subspace</td>
+<td>Linear</td>
+<td>Approximates the matrix exponential in a smaller space</td>
+</tr>
+<tr>
+<td>Conservative linearization</td>
+<td>Nonlinear</td>
+<td>Linearizes locally and adds the error to the set</td>
+</tr>
+<tr>
+<td>Conservative polynomialization</td>
+<td>Nonlinear</td>
+<td>Uses a polynomial approximation and non-convex sets</td>
+</tr>
+</tbody>
+</table></div>
+<p>All six were run on benchmark systems in MATLAB with the reachability toolbox <a href="https://cora.in.tum.de">CORA</a>.</p>
+<h2 id="results">Results</h2>
+<p><strong>Runtime</strong> is the computation time. <strong>Tightness</strong> compares the width of the simulated states with the width of the computed set, in the direction where they differ most. A value of 1 would be a perfect match.</p>
+<h3 id="linear-systems">Linear systems</h3>
+<figure>
+<img loading="lazy" src="linear-results.png" alt="Runtime and tightness of the four linear methods on four systems" />
+<figcaption aria-hidden="true">Runtime and tightness of the four linear methods on four systems</figcaption>
+</figure>
+<ul>
+<li><strong>Large systems:</strong> on the 270-state space station model, decomposition was about four times faster than the standard method, and Krylov about three times faster. Both were less accurate.</li>
+<li><strong>Small systems:</strong> the extra work did not pay off. On the 2-state circuit, decomposition and Krylov were the slowest, with no difference in tightness.</li>
+<li><strong>Most accurate at scale:</strong> the wrapping-free method reached a tightness of 0.95 on the space station model.</li>
+</ul>
+<details>
+<summary>All numbers for the linear systems</summary>
+
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>States</th>
+<th>Method</th>
+<th>Runtime (s)</th>
+<th>Tightness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RLC circuit</td>
+<td>2</td>
+<td>Standard</td>
+<td>6.1</td>
+<td>0.17</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Wrapping-free</td>
+<td>8.9</td>
+<td>0.17</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Decomposition</td>
+<td>22.1</td>
+<td>0.17</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Krylov</td>
+<td>24.0</td>
+<td>0.17</td>
+</tr>
+<tr>
+<td>Building</td>
+<td>48</td>
+<td>Standard</td>
+<td>1.7</td>
+<td>0.71</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Wrapping-free</td>
+<td>2.9</td>
+<td>0.67</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Decomposition</td>
+<td>1.5</td>
+<td>0.31</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Krylov</td>
+<td>9.7</td>
+<td>0.48</td>
+</tr>
+<tr>
+<td>3D heat model</td>
+<td>125</td>
+<td>Standard</td>
+<td>15.7</td>
+<td>0.27</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Wrapping-free</td>
+<td>14.7</td>
+<td>0.29</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Decomposition</td>
+<td>9.5</td>
+<td>0.27</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Krylov</td>
+<td>7.4</td>
+<td>0.27</td>
+</tr>
+<tr>
+<td>Space station</td>
+<td>270</td>
+<td>Standard</td>
+<td>15.3</td>
+<td>0.85</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Wrapping-free</td>
+<td>13.1</td>
+<td>0.95</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Decomposition</td>
+<td>3.68</td>
+<td>0.79</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Krylov</td>
+<td>4.61</td>
+<td>0.78</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+
+<p>The 3D heat model can be made larger by dividing the block into more parts, which shows how each method scales:</p>
+<figure>
+<img loading="lazy" src="heat-scaling.png" alt="Runtime on the 3D heat model as the number of states grows" />
+<figcaption aria-hidden="true">Runtime on the 3D heat model as the number of states grows</figcaption>
+</figure>
+<h3 id="nonlinear-systems">Nonlinear systems</h3>
+<figure>
+<img loading="lazy" src="nonlinear-results.png" alt="Runtime and tightness of the two nonlinear methods on four systems" />
+<figcaption aria-hidden="true">Runtime and tightness of the two nonlinear methods on four systems</figcaption>
+</figure>
+<details>
+<summary>All numbers for the nonlinear systems</summary>
+
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>States</th>
+<th>Method</th>
+<th>Runtime (s)</th>
+<th>Tightness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Van der Pol</td>
+<td>2</td>
+<td>Linearization</td>
+<td>6.21</td>
+<td>0.14</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Polynomialization</td>
+<td>39.73</td>
+<td>0.52</td>
+</tr>
+<tr>
+<td>Brusselator</td>
+<td>2</td>
+<td>Linearization</td>
+<td>2.76</td>
+<td>0.42</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Polynomialization</td>
+<td>14.52</td>
+<td>0.63</td>
+</tr>
+<tr>
+<td>Rössler</td>
+<td>3</td>
+<td>Linearization</td>
+<td>8.32</td>
+<td>0.43</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Polynomialization</td>
+<td>31.45</td>
+<td>0.70</td>
+</tr>
+<tr>
+<td>Genetic oscillator</td>
+<td>9</td>
+<td>Linearization</td>
+<td>6.06</td>
+<td>0.06</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>Polynomialization</td>
+<td>47.07</td>
+<td>0.34</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+
+<p>Polynomialization was more accurate on every system, but took about four to eight times longer. The difference is easy to see on the Van der Pol oscillator, where the light blue linearization result spreads far from the simulations:</p>
+<figure>
+<img loading="lazy" src="van-der-pol.png" alt="Reachable sets of the Van der Pol oscillator" />
+<figcaption aria-hidden="true">Reachable sets of the Van der Pol oscillator</figcaption>
+</figure>
+<p>On the Brusselator, a model of an oscillating chemical reaction, the two results are closer to each other:</p>
+<figure>
+<img loading="lazy" src="brusselator.png" alt="Reachable sets of the Brusselator: the full 6 seconds, and a close-up of the end" />
+<figcaption aria-hidden="true">Reachable sets of the Brusselator: the full 6 seconds, and a close-up of the end</figcaption>
+</figure>
+<h3 id="conclusion">Conclusion</h3>
+<p>No method was best at everything. Decomposition and Krylov suit large linear systems when speed matters, while the standard and wrapping-free methods are usually tighter. For nonlinear systems, the choice is between fast linearization and accurate polynomialization.</p>
+<h3 id="limitations">Limitations</h3>
+<ul>
+<li>The linear methods were tuned by hand, and their results depend on settings such as the time step. The nonlinear methods used adaptive tuning.</li>
+<li>Tightness is measured against simulations, because the exact reachable sets are not known.</li>
+<li>Linear and nonlinear systems were run on different computers, so their runtimes should not be compared with each other.</li>
+</ul>
+<h2 id="main-sources">Main sources</h2>
+<ul>
+<li>Girard, <em>Reachability of uncertain linear systems using zonotopes</em> (2005): standard method</li>
+<li>Girard, Le Guernic and Maler, <em>Efficient computation of reachable sets of linear time-invariant systems with inputs</em> (2006): wrapping-free method</li>
+<li>Bogomolov et al., <em>Reach set approximation through decomposition with low-dimensional sets and high-dimensional matrices</em> (2018): block decomposition</li>
+<li>Althoff, <em>Reachability analysis of large linear systems with uncertain inputs in the Krylov subspace</em> (2019): Krylov method</li>
+<li>Althoff, Stursberg and Buss, <em>Reachability analysis of nonlinear systems with uncertain parameters using conservative linearization</em> (2008): linearization</li>
+<li>Althoff, <em>Reachability analysis of nonlinear systems using conservative polynomialization and non-convex sets</em> (2013): polynomialization</li>
+</ul>
+<p>The full reference list is in the thesis. The heat model, Van der Pol and Brusselator plots are from the thesis. The animation, the two illustrations and the bar charts were made for this page; the bar charts use the thesis's summary tables.</p></article></div>
+
+</main>
+<script>
+if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+  document.querySelectorAll("video[autoplay]").forEach(v => { v.autoplay = false; v.pause(); v.controls = true; });
+</script>
+</body>
+</html>
